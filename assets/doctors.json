@@ -1,0 +1,67 @@
+[
+  {
+    "id": 1,
+    "name": "Dr. Ananya Reddy",
+    "specialty": "Cardiology",
+    "fee": 800,
+    "experienceYears": 12,
+    "slots": [
+      {"date": "2027-01-05", "time": "10:00", "booked": false},
+      {"date": "2027-01-05", "time": "10:30", "booked": true},
+      {"date": "2027-01-06", "time": "16:00", "booked": false}
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Dr. Rahul Verma",
+    "specialty": "Dermatology",
+    "fee": 600,
+    "experienceYears": 8,
+    "slots": [
+      {"date": "2027-01-05", "time": "11:00", "booked": false},
+      {"date": "2027-01-05", "time": "11:30", "booked": false},
+      {"date": "2027-01-07", "time": "09:30", "booked": true}
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Dr. Meera Iyer",
+    "specialty": "Pediatrics",
+    "fee": 500,
+    "experienceYears": 15,
+    "slots": [
+      {"date": "2027-01-06", "time": "09:00", "booked": false},
+      {"date": "2027-01-06", "time": "09:30", "booked": false}
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Dr. Suresh Kumar",
+    "specialty": "Orthopedics",
+    "fee": 900,
+    "experienceYears": 20,
+    "slots": [
+      {"date": "2027-01-08", "time": "14:00", "booked": true},
+      {"date": "2027-01-08", "time": "14:30", "booked": true}
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Dr. Farah Khan",
+    "specialty": "Cardiology",
+    "fee": 1000,
+    "experienceYears": 18,
+    "slots": [
+      {"date": "2027-01-05", "time": "15:00", "booked": false},
+      {"date": "2027-01-07", "time": "15:30", "booked": false}
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Dr. Kiran Patel",
+    "specialty": "General Medicine",
+    "fee": 400,
+    "experienceYears": 6,
+    "slots": []
+  }
+]
