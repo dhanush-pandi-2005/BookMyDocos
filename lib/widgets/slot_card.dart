@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/slot.dart';
 import '../theme/app_theme.dart';
 
-/// Displays an individual appointment slot as a selectable teal-outlined button
-/// or a disabled grey button when already booked.
+/// Displays an individual appointment slot matching the reference 2-column grid tile.
 class SlotCard extends StatelessWidget {
   final Slot slot;
   final bool isBooked;
@@ -27,9 +26,12 @@ class SlotCard extends StatelessWidget {
         ? (isDark ? AppColors.disabledBgDark : AppColors.disabledBgLight)
         : colorScheme.surface;
     final Color borderColor = isBooked
-        ? (isDark ? AppColors.borderDark : const Color(0xFFCBD5E1))
+        ? (isDark ? AppColors.borderDark : const Color(0xFFDDE3EA))
         : colorScheme.primary;
-    final Color textColor = isBooked
+    final Color timeColor = isBooked
+        ? (isDark ? AppColors.disabledTextDark : AppColors.disabledTextLight)
+        : colorScheme.primary;
+    final Color statusColor = isBooked
         ? (isDark ? AppColors.disabledTextDark : AppColors.disabledTextLight)
         : colorScheme.primary;
 
@@ -47,57 +49,39 @@ class SlotCard extends StatelessWidget {
           onTap: isBooked ? null : onTap,
           borderRadius: BorderRadius.circular(AppRadii.md),
           child: Container(
-            constraints: const BoxConstraints(minWidth: 118, minHeight: 54),
+            width: double.infinity,
+            constraints: const BoxConstraints(minHeight: 62),
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
-              vertical: 10,
+              vertical: 12,
             ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadii.md),
               border: Border.all(
                 color: borderColor,
-                width: isBooked ? 1 : 1.5,
+                width: isBooked ? 1 : 1.35,
               ),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Icon(
-                      isBooked
-                          ? Icons.block_rounded
-                          : Icons.schedule_rounded,
-                      size: 14,
-                      color: textColor,
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      slot.formattedTime,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontSize: 13.5,
-                        color: textColor,
-                        fontWeight: FontWeight.w600,
-                        decoration:
-                            isBooked ? TextDecoration.lineThrough : null,
-                      ),
-                    ),
-                  ],
+                Text(
+                  slot.formattedTime,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontSize: 14.5,
+                    color: timeColor,
+                    fontWeight: FontWeight.w600,
+                    decoration: isBooked ? TextDecoration.lineThrough : null,
+                  ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 3),
                 Text(
                   isBooked ? 'Booked' : 'Available',
                   style: theme.textTheme.bodySmall?.copyWith(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: isBooked
-                        ? (isDark
-                            ? AppColors.disabledTextDark
-                            : AppColors.disabledTextLight)
-                        : (isDark
-                            ? const Color(0xFF4ADE80)
-                            : AppColors.success),
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                    color: statusColor,
                   ),
                 ),
               ],

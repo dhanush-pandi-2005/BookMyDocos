@@ -7,12 +7,13 @@ import '../models/slot.dart';
 import '../providers/doctor_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/booking_sheet.dart';
-import '../widgets/doctor_card.dart';
 import '../widgets/empty_widget.dart';
 import '../widgets/slot_card.dart';
+import '../widgets/stethoscope_icon.dart';
 import 'booking_success_screen.dart';
 
-/// Displays a doctor's profile details and appointment slots grouped by date.
+/// Displays a doctor's profile, soft-mint consultation fee card, and 2-column
+/// appointment slots grouped by date matching the BookMyDOC reference UI.
 class DoctorDetailScreen extends StatelessWidget {
   final Doctor doctor;
 
@@ -32,7 +33,9 @@ class DoctorDetailScreen extends StatelessWidget {
     if (provider.isSlotBooked(liveDoctor.id, slot)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('This slot is already booked. Please choose another time.'),
+          content: Text(
+            'This slot is already booked. Please choose another time.',
+          ),
         ),
       );
       return;
@@ -73,61 +76,116 @@ class DoctorDetailScreen extends StatelessWidget {
           final bool isTablet =
               constraints.maxWidth >= AppSpacing.tabletBreakpoint;
           final double horizontalPadding =
-              isTablet ? AppSpacing.xxl : AppSpacing.lg;
+              isTablet ? AppSpacing.xxl : AppSpacing.xl;
 
           return Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 820),
+              constraints: const BoxConstraints(maxWidth: 720),
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
                   horizontalPadding,
-                  AppSpacing.sm,
+                  AppSpacing.xl,
                   horizontalPadding,
                   AppSpacing.xxxl,
                 ),
                 children: <Widget>[
-                  _DoctorProfileCard(doctor: liveDoctor),
-                  const SizedBox(height: AppSpacing.xxl),
-
-                  // Section title + Legend
+                  // Profile header
                   Row(
                     children: <Widget>[
+                      const StethoscopeAvatar(size: 74),
+                      const SizedBox(width: AppSpacing.lg),
                       Expanded(
-                        child: Text(
-                          'Appointment Slots',
-                          style: theme.textTheme.titleLarge,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              liveDoctor.name,
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                fontSize: 21,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              liveDoctor.specialty,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${liveDoctor.experienceYears} years experience',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      if (!liveDoctor.hasNoSlots)
-                        Text(
-                          '${liveDoctor.availableSlotCount} open',
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: liveDoctor.allSlotsBooked
-                                ? (isDark
-                                    ? const Color(0xFFF87171)
-                                    : AppColors.error)
-                                : colorScheme.primary,
-                          ),
-                        ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.xl),
 
-                  if (!liveDoctor.hasNoSlots) ...<Widget>[
-                    const _SlotLegend(),
-                    const SizedBox(height: AppSpacing.lg),
-                  ],
+                  // Soft-mint consultation fee card
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xl,
+                      vertical: AppSpacing.lg,
+                    ),
+                    decoration: BoxDecoration(
+                      color:
+                          isDark ? AppColors.secondaryDark : AppColors.softMint,
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'Consultation fee',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontSize: 13,
+                            color: isDark
+                                ? const Color(0xFF99F6E4)
+                                : colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          liveDoctor.formattedFee,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            color: isDark
+                                ? Colors.white
+                                : AppColors.textPrimaryLight,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xxl),
+
+                  // Slots heading
+                  Text(
+                    'Available appointment slots',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
 
                   // All slots booked notice banner
                   if (liveDoctor.allSlotsBooked) ...<Widget>[
                     Container(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      padding: const EdgeInsets.all(AppSpacing.md + 2),
                       decoration: BoxDecoration(
                         color: isDark
                             ? AppColors.warningBgDark
                             : AppColors.warningBgLight,
-                        borderRadius: BorderRadius.circular(AppRadii.lg),
+                        borderRadius: BorderRadius.circular(AppRadii.md),
                         border: Border.all(
                           color: isDark
                               ? const Color(0xFF92400E)
@@ -139,6 +197,7 @@ class DoctorDetailScreen extends StatelessWidget {
                         children: <Widget>[
                           Icon(
                             Icons.event_busy_rounded,
+                            size: 20,
                             color: isDark
                                 ? const Color(0xFFFBBF24)
                                 : AppColors.warning,
@@ -159,7 +218,7 @@ class DoctorDetailScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Please check back later or browse another ${liveDoctor.specialty} specialist.',
+                                  'Please check back later or choose another ${liveDoctor.specialty} specialist.',
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: isDark
                                         ? const Color(0xFFFCD34D)
@@ -185,131 +244,61 @@ class DoctorDetailScreen extends StatelessWidget {
                       ),
                       child: EmptyWidget(
                         icon: Icons.event_available_outlined,
-                        title: 'No slots available yet',
+                        title: 'No Slots Available',
                         message:
-                            '${liveDoctor.name} has not opened any appointment slots at the moment. Please check back later.',
-                        actionLabel: 'Browse Other Doctors',
+                            '${liveDoctor.name} has not opened any appointment slots yet. Please check back later.',
+                        actionLabel: 'Browse Doctors',
                         onAction: () => Navigator.of(context).pop(),
                       ),
                     )
-                  else
-                    ...groupedSlots.entries.map((MapEntry<String, List<Slot>> entry) {
-                      final String date = entry.key;
-                      final List<Slot> dateSlots = entry.value;
-                      final int openCount = dateSlots
-                          .where(
-                            (Slot slot) =>
-                                !provider.isSlotBooked(liveDoctor.id, slot),
-                          )
-                          .length;
+                  else ...<Widget>[
+                    ...groupedSlots.entries.map(
+                      (MapEntry<String, List<Slot>> entry) {
+                        final String date = entry.key;
+                        final List<Slot> dateSlots = entry.value;
 
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                        child: Container(
-                          padding: const EdgeInsets.all(AppSpacing.lg),
-                          decoration: BoxDecoration(
-                            color: colorScheme.surface,
-                            borderRadius: BorderRadius.circular(AppRadii.lg),
-                            border:
-                                Border.all(color: colorScheme.outlineVariant),
-                            boxShadow: <BoxShadow>[
-                              BoxShadow(
-                                color: isDark
-                                    ? AppColors.shadowDark
-                                    : AppColors.shadowLight,
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Row(
                                 children: <Widget>[
-                                  Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: colorScheme.primaryContainer,
-                                      borderRadius:
-                                          BorderRadius.circular(AppRadii.sm),
-                                    ),
-                                    child: Icon(
-                                      Icons.calendar_today_rounded,
-                                      size: 16,
-                                      color: colorScheme.primary,
-                                    ),
+                                  Icon(
+                                    Icons.calendar_today_outlined,
+                                    size: 17,
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
-                                  const SizedBox(width: AppSpacing.md),
-                                  Expanded(
-                                    child: Text(
-                                      formatDisplayDate(date),
-                                      style: theme.textTheme.titleMedium
-                                          ?.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: openCount > 0
-                                          ? (isDark
-                                              ? AppColors.successBgDark
-                                              : AppColors.successBgLight)
-                                          : (isDark
-                                              ? AppColors.disabledBgDark
-                                              : AppColors.disabledBgLight),
-                                      borderRadius:
-                                          BorderRadius.circular(AppRadii.pill),
-                                    ),
-                                    child: Text(
-                                      openCount > 0
-                                          ? '$openCount available'
-                                          : 'Full',
-                                      style:
-                                          theme.textTheme.bodySmall?.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                        color: openCount > 0
-                                            ? (isDark
-                                                ? const Color(0xFF86EFAC)
-                                                : const Color(0xFF15803D))
-                                            : colorScheme.onSurfaceVariant,
-                                      ),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Text(
+                                    formatLongDisplayDate(date),
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w500,
+                                      color: colorScheme.onSurface,
                                     ),
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: AppSpacing.lg),
-                              Wrap(
-                                spacing: AppSpacing.md,
-                                runSpacing: AppSpacing.md,
-                                children: dateSlots.map((Slot slot) {
-                                  final bool booked = provider.isSlotBooked(
-                                    liveDoctor.id,
-                                    slot,
-                                  );
-                                  return SlotCard(
-                                    slot: slot,
-                                    isBooked: booked,
-                                    onTap: booked
-                                        ? null
-                                        : () => _onSlotSelected(
-                                              context,
-                                              liveDoctor,
-                                              slot,
-                                            ),
-                                  );
-                                }).toList(),
+                              const SizedBox(height: AppSpacing.md),
+                              _TwoColumnSlotGrid(
+                                slots: dateSlots,
+                                isBookedResolver: (Slot slot) =>
+                                    provider.isSlotBooked(liveDoctor.id, slot),
+                                onSlotTap: (Slot slot) => _onSlotSelected(
+                                  context,
+                                  liveDoctor,
+                                  slot,
+                                ),
                               ),
                             ],
                           ),
-                        ),
-                      );
-                    }),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    const _SlotLegend(),
+                  ],
                 ],
               ),
             ),
@@ -320,136 +309,57 @@ class DoctorDetailScreen extends StatelessWidget {
   }
 }
 
-class _DoctorProfileCard extends StatelessWidget {
-  final Doctor doctor;
+class _TwoColumnSlotGrid extends StatelessWidget {
+  final List<Slot> slots;
+  final bool Function(Slot slot) isBookedResolver;
+  final ValueChanged<Slot> onSlotTap;
 
-  const _DoctorProfileCard({required this.doctor});
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme colorScheme = theme.colorScheme;
-    final bool isDark = theme.brightness == Brightness.dark;
-
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadii.xl),
-        border: Border.all(color: colorScheme.outlineVariant),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: isDark ? AppColors.shadowDark : AppColors.shadowLight,
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              DoctorAvatar(
-                initials: doctor.initials,
-                specialty: doctor.specialty,
-                size: 76,
-              ),
-              const SizedBox(width: AppSpacing.lg),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      doctor.name,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontSize: 22,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colorScheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(AppRadii.pill),
-                      ),
-                      child: Text(
-                        doctor.specialty,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: colorScheme.onPrimaryContainer,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          const Divider(),
-          const SizedBox(height: AppSpacing.lg),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: _ProfileMetric(
-                  icon: Icons.workspace_premium_rounded,
-                  label: 'Experience',
-                  value: '${doctor.experienceYears} years',
-                ),
-              ),
-              Container(
-                width: 1,
-                height: 36,
-                color: colorScheme.outlineVariant,
-              ),
-              Expanded(
-                child: _ProfileMetric(
-                  icon: Icons.currency_rupee_rounded,
-                  label: 'Consultation Fee',
-                  value: doctor.formattedFee,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProfileMetric extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-
-  const _ProfileMetric({
-    required this.icon,
-    required this.label,
-    required this.value,
+  const _TwoColumnSlotGrid({
+    required this.slots,
+    required this.isBookedResolver,
+    required this.onSlotTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
+    final int rowCount = (slots.length / 2).ceil();
     return Column(
-      children: <Widget>[
-        Icon(icon, size: 20, color: theme.colorScheme.primary),
-        const SizedBox(height: 6),
-        Text(
-          value,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
+      children: List<Widget>.generate(rowCount, (int rowIndex) {
+        final int firstIndex = rowIndex * 2;
+        final int secondIndex = firstIndex + 1;
+        final Slot first = slots[firstIndex];
+        final bool firstBooked = isBookedResolver(first);
+        final Slot? second =
+            secondIndex < slots.length ? slots[secondIndex] : null;
+        final bool secondBooked = second != null && isBookedResolver(second);
+
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: rowIndex == rowCount - 1 ? 0 : AppSpacing.md,
           ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: theme.textTheme.bodySmall,
-        ),
-      ],
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: SlotCard(
+                  slot: first,
+                  isBooked: firstBooked,
+                  onTap: firstBooked ? null : () => onSlotTap(first),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: second != null
+                    ? SlotCard(
+                        slot: second,
+                        isBooked: secondBooked,
+                        onTap: secondBooked ? null : () => onSlotTap(second),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        );
+      }),
     );
   }
 }
@@ -463,19 +373,12 @@ class _SlotLegend extends StatelessWidget {
     final ColorScheme colorScheme = theme.colorScheme;
     final bool isDark = theme.brightness == Brightness.dark;
 
-    return Wrap(
-      spacing: AppSpacing.xl,
-      runSpacing: AppSpacing.sm,
+    return Row(
       children: <Widget>[
-        _LegendItem(
-          borderColor: colorScheme.primary,
-          fillColor: colorScheme.surface,
-          label: 'Available',
-        ),
-        _LegendItem(
-          borderColor: isDark ? AppColors.borderDark : const Color(0xFFCBD5E1),
-          fillColor:
-              isDark ? AppColors.disabledBgDark : AppColors.disabledBgLight,
+        _LegendDot(color: colorScheme.primary, label: 'Available'),
+        const SizedBox(width: AppSpacing.xxl + AppSpacing.md),
+        _LegendDot(
+          color: isDark ? AppColors.disabledTextDark : const Color(0xFFB0BEC5),
           label: 'Booked',
         ),
       ],
@@ -483,14 +386,12 @@ class _SlotLegend extends StatelessWidget {
   }
 }
 
-class _LegendItem extends StatelessWidget {
-  final Color borderColor;
-  final Color fillColor;
+class _LegendDot extends StatelessWidget {
+  final Color color;
   final String label;
 
-  const _LegendItem({
-    required this.borderColor,
-    required this.fillColor,
+  const _LegendDot({
+    required this.color,
     required this.label,
   });
 
@@ -500,19 +401,18 @@ class _LegendItem extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Container(
-          width: 16,
-          height: 16,
+          width: 10,
+          height: 10,
           decoration: BoxDecoration(
-            color: fillColor,
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: borderColor, width: 1.5),
+            color: color,
+            shape: BoxShape.circle,
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpacing.sm),
         Text(
           label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w600,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontSize: 13.5,
               ),
         ),
       ],

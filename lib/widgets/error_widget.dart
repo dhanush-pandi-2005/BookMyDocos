@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 
-/// Reusable error state widget with an actionable Retry button.
+/// Reusable error state widget matching the reference UI with a red exclamation
+/// circle icon and a crisp teal-outlined Retry button.
 ///
 /// Named `AppErrorWidget` to avoid colliding with Flutter's built-in `ErrorWidget`.
 class AppErrorWidget extends StatelessWidget {
@@ -13,7 +14,7 @@ class AppErrorWidget extends StatelessWidget {
 
   const AppErrorWidget({
     super.key,
-    this.title = 'Something went wrong',
+    this.title = 'Something Went Wrong',
     required this.message,
     required this.onRetry,
     this.retryLabel = 'Retry',
@@ -22,9 +23,8 @@ class AppErrorWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
     final bool isDark = theme.brightness == Brightness.dark;
-    final Color errorBg =
-        isDark ? AppColors.errorBgDark : AppColors.errorBgLight;
     final Color errorFg = isDark ? const Color(0xFFF87171) : AppColors.error;
 
     return Center(
@@ -34,42 +34,42 @@ class AppErrorWidget extends StatelessWidget {
           vertical: AppSpacing.xxxl,
         ),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 380),
+          constraints: const BoxConstraints(maxWidth: 340),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  color: errorBg,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.cloud_off_rounded,
-                  size: 34,
-                  color: errorFg,
-                ),
+              Icon(
+                Icons.error_outline_rounded,
+                size: 62,
+                color: errorFg,
               ),
               const SizedBox(height: AppSpacing.lg),
               Text(
                 title,
                 style: theme.textTheme.titleMedium?.copyWith(
+                  fontSize: 17,
                   fontWeight: FontWeight.w700,
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: 6),
               Text(
                 message,
                 style: theme.textTheme.bodyMedium,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.xl),
-              ElevatedButton.icon(
+              OutlinedButton(
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: Text(retryLabel),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: colorScheme.primary,
+                  side: BorderSide(color: colorScheme.primary, width: 1.3),
+                  minimumSize: const Size(148, 44),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.md),
+                  ),
+                ),
+                child: Text(retryLabel),
               ),
             ],
           ),

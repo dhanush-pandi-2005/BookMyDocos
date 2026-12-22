@@ -13,8 +13,14 @@ class Slot {
   /// Unique key for identifying a slot within a doctor's schedule.
   String get key => '${date}_$time';
 
-  /// Returns a human-readable date string (e.g., "Tue, 05 Jan 2027").
+  /// Returns a compact readable date string (e.g., "Tue, 05 Jan 2027").
   String get formattedDate => formatDisplayDate(date);
+
+  /// Returns a clean date string without weekday (e.g., "5 January 2027").
+  String get formattedMediumDate => formatMediumDisplayDate(date);
+
+  /// Returns a full date string with weekday (e.g., "Tuesday, 5 January 2027").
+  String get formattedLongDate => formatLongDisplayDate(date);
 
   /// Returns a human-readable 12-hour time string (e.g., "10:00 AM").
   String get formattedTime => formatDisplayTime(time);
@@ -60,39 +66,84 @@ class Slot {
   int get hashCode => Object.hash(date, time, booked);
 }
 
-/// Formats an ISO date string (YYYY-MM-DD) into a readable label without external packages.
+const List<String> _shortWeekdays = <String>[
+  'Mon',
+  'Tue',
+  'Wed',
+  'Thu',
+  'Fri',
+  'Sat',
+  'Sun',
+];
+
+const List<String> _fullWeekdays = <String>[
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+
+const List<String> _shortMonths = <String>[
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+const List<String> _fullMonths = <String>[
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/// Formats an ISO date string (YYYY-MM-DD) into a compact label (e.g., "Tue, 05 Jan 2027").
 String formatDisplayDate(String isoDate) {
   final DateTime? parsed = DateTime.tryParse(isoDate);
   if (parsed == null) return isoDate;
 
-  const List<String> weekdays = <String>[
-    'Mon',
-    'Tue',
-    'Wed',
-    'Thu',
-    'Fri',
-    'Sat',
-    'Sun',
-  ];
-  const List<String> months = <String>[
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-
-  final String weekday = weekdays[parsed.weekday - 1];
+  final String weekday = _shortWeekdays[parsed.weekday - 1];
   final String day = parsed.day.toString().padLeft(2, '0');
-  final String month = months[parsed.month - 1];
+  final String month = _shortMonths[parsed.month - 1];
   return '$weekday, $day $month ${parsed.year}';
+}
+
+/// Formats an ISO date string into a clean medium label (e.g., "5 January 2027").
+String formatMediumDisplayDate(String isoDate) {
+  final DateTime? parsed = DateTime.tryParse(isoDate);
+  if (parsed == null) return isoDate;
+
+  final String month = _fullMonths[parsed.month - 1];
+  return '${parsed.day} $month ${parsed.year}';
+}
+
+/// Formats an ISO date string into a full label (e.g., "Tuesday, 5 January 2027").
+String formatLongDisplayDate(String isoDate) {
+  final DateTime? parsed = DateTime.tryParse(isoDate);
+  if (parsed == null) return isoDate;
+
+  final String weekday = _fullWeekdays[parsed.weekday - 1];
+  final String month = _fullMonths[parsed.month - 1];
+  return '$weekday, ${parsed.day} $month ${parsed.year}';
 }
 
 /// Formats a 24-hour time string (HH:mm) into 12-hour format (e.g., "04:00 PM").

@@ -2,24 +2,83 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 
-/// Displays either pulsing skeleton doctor cards or a centered progress spinner.
-class LoadingWidget extends StatefulWidget {
-  final String message;
+/// Displays a clean centered teal circular loading indicator matching the UI design,
+/// with an optional skeleton card mode.
+class LoadingWidget extends StatelessWidget {
+  final String title;
+  final String subtitle;
   final bool showSkeletonCards;
   final int cardCount;
 
   const LoadingWidget({
     super.key,
-    this.message = 'Finding available doctors...',
-    this.showSkeletonCards = true,
+    this.title = 'Loading Doctors...',
+    this.subtitle = 'Please wait a moment',
+    this.showSkeletonCards = false,
     this.cardCount = 4,
   });
 
   @override
-  State<LoadingWidget> createState() => _LoadingWidgetState();
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final bool isDark = theme.brightness == Brightness.dark;
+
+    if (showSkeletonCards) {
+      return _SkeletonCardList(cardCount: cardCount);
+    }
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xxl,
+          vertical: AppSpacing.xxxl * 1.5,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            SizedBox(
+              width: 56,
+              height: 56,
+              child: CircularProgressIndicator(
+                strokeWidth: 5.5,
+                strokeCap: StrokeCap.round,
+                color: theme.colorScheme.primary,
+                backgroundColor:
+                    isDark ? AppColors.secondaryDark : AppColors.softMint,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            Text(
+              title,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              subtitle,
+              style: theme.textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
-class _LoadingWidgetState extends State<LoadingWidget>
+class _SkeletonCardList extends StatefulWidget {
+  final int cardCount;
+
+  const _SkeletonCardList({required this.cardCount});
+
+  @override
+  State<_SkeletonCardList> createState() => _SkeletonCardListState();
+}
+
+class _SkeletonCardListState extends State<_SkeletonCardList>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _opacityAnimation;
@@ -45,120 +104,70 @@ class _LoadingWidgetState extends State<LoadingWidget>
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-
-    if (!widget.showSkeletonCards) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xxl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              CircularProgressIndicator(color: theme.colorScheme.primary),
-              const SizedBox(height: AppSpacing.lg),
-              Text(
-                widget.message,
-                style: theme.textTheme.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Semantics(
-      label: widget.message,
-      child: AnimatedBuilder(
-        animation: _opacityAnimation,
-        builder: (BuildContext context, Widget? child) {
-          return Opacity(
-            opacity: _opacityAnimation.value,
-            child: child,
-          );
-        },
-        child: ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: widget.cardCount,
-          separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
-          itemBuilder: (BuildContext context, int index) {
-            return const _DoctorSkeletonCard();
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _DoctorSkeletonCard extends StatelessWidget {
-  const _DoctorSkeletonCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
     final Color blockColor = theme.brightness == Brightness.dark
         ? const Color(0xFF334155)
         : const Color(0xFFE2E8F0);
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
-      child: Column(
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: blockColor,
-                  borderRadius: BorderRadius.circular(AppRadii.lg),
+    return AnimatedBuilder(
+      animation: _opacityAnimation,
+      builder: (BuildContext context, Widget? child) {
+        return Opacity(opacity: _opacityAnimation.value, child: child);
+      },
+      child: ListView.separated(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: widget.cardCount,
+        separatorBuilder: (BuildContext context, int index) =>
+            const SizedBox(height: AppSpacing.md),
+        itemBuilder: (BuildContext context, int index) {
+          return Container(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(AppRadii.lg),
+              border: Border.all(color: theme.colorScheme.outlineVariant),
+            ),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    color: blockColor,
+                    shape: BoxShape.circle,
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    _SkeletonBar(width: 170, height: 16, color: blockColor),
-                    const SizedBox(height: AppSpacing.sm),
-                    _SkeletonBar(width: 110, height: 12, color: blockColor),
-                    const SizedBox(height: AppSpacing.sm),
-                    _SkeletonBar(width: 140, height: 12, color: blockColor),
-                  ],
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      _Bar(width: 150, height: 15, color: blockColor),
+                      const SizedBox(height: AppSpacing.sm),
+                      _Bar(width: 100, height: 12, color: blockColor),
+                      const SizedBox(height: AppSpacing.sm),
+                      _Bar(width: 130, height: 12, color: blockColor),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              _SkeletonBar(width: 90, height: 20, color: blockColor),
-              _SkeletonBar(width: 112, height: 40, color: blockColor, radius: 10),
-            ],
-          ),
-        ],
+              ],
+            ),
+          );
+        },
       ),
     );
   }
 }
 
-class _SkeletonBar extends StatelessWidget {
+class _Bar extends StatelessWidget {
   final double width;
   final double height;
   final Color color;
-  final double radius;
 
-  const _SkeletonBar({
+  const _Bar({
     required this.width,
     required this.height,
     required this.color,
-    this.radius = 6,
   });
 
   @override
@@ -168,7 +177,7 @@ class _SkeletonBar extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: BorderRadius.circular(6),
       ),
     );
   }

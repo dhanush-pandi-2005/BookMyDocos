@@ -1,10 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../models/appointment.dart';
+import '../models/slot.dart';
 import '../theme/app_theme.dart';
 import 'my_appointments_screen.dart';
 
-/// Visually appealing confirmation screen shown after booking an appointment.
+/// Clean confirmation screen with animated green checkmark and confetti accents
+/// matching the BookMyDOC reference design.
 class BookingSuccessScreen extends StatefulWidget {
   final Appointment appointment;
 
@@ -28,7 +32,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 650),
+      duration: const Duration(milliseconds: 700),
     );
     _scaleAnimation = CurvedAnimation(
       parent: _controller,
@@ -67,8 +71,8 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
-    final bool isDark = theme.brightness == Brightness.dark;
     final Appointment appointment = widget.appointment;
+    final String mediumDate = formatMediumDisplayDate(appointment.date);
 
     return Scaffold(
       appBar: AppBar(
@@ -77,49 +81,64 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
           tooltip: 'Back to Doctor Details',
           icon: const Icon(Icons.arrow_back_rounded),
         ),
-        title: const Text('Confirmation'),
+        title: const Text('Booking Confirmed'),
       ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.xxl),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xxl,
+              vertical: AppSpacing.xxl,
+            ),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 460),
+              constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  // Animated success checkmark
+                  // Animated green check circle with confetti accents
                   Center(
-                    child: ScaleTransition(
-                      scale: _scaleAnimation,
-                      child: Container(
-                        width: 100,
-                        height: 100,
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? AppColors.successBgDark
-                              : AppColors.successBgLight,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Center(
-                          child: Container(
-                            width: 68,
-                            height: 68,
-                            decoration: const BoxDecoration(
-                              color: AppColors.success,
-                              shape: BoxShape.circle,
+                    child: SizedBox(
+                      width: 176,
+                      height: 140,
+                      child: AnimatedBuilder(
+                        animation: _controller,
+                        builder: (BuildContext context, Widget? child) {
+                          return CustomPaint(
+                            painter: _ConfettiPainter(
+                              progress: _fadeAnimation.value,
                             ),
-                            child: const Icon(
-                              Icons.check_rounded,
-                              color: Colors.white,
-                              size: 40,
+                            child: Center(
+                              child: ScaleTransition(
+                                scale: _scaleAnimation,
+                                child: child,
+                              ),
                             ),
+                          );
+                        },
+                        child: Container(
+                          width: 88,
+                          height: 88,
+                          decoration: const BoxDecoration(
+                            color: AppColors.successBright,
+                            shape: BoxShape.circle,
+                            boxShadow: <BoxShadow>[
+                              BoxShadow(
+                                color: Color(0x332ECC71),
+                                blurRadius: 18,
+                                offset: Offset(0, 8),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.check_rounded,
+                            color: Colors.white,
+                            size: 48,
                           ),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
+                  const SizedBox(height: AppSpacing.lg),
 
                   FadeTransition(
                     opacity: _fadeAnimation,
@@ -128,91 +147,87 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
                         Text(
                           'Appointment Confirmed!',
                           style: theme.textTheme.headlineSmall?.copyWith(
+                            fontSize: 24,
                             fontWeight: FontWeight.w800,
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          'Your visit has been successfully scheduled. We have reserved your time slot.',
-                          style: theme.textTheme.bodyMedium,
+                        const SizedBox(height: AppSpacing.md),
+                        Text.rich(
+                          TextSpan(
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              height: 1.5,
+                            ),
+                            children: <InlineSpan>[
+                              const TextSpan(text: 'Your appointment with\n'),
+                              TextSpan(
+                                text: appointment.doctorName,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: colorScheme.onSurface,
+                                ),
+                              ),
+                              const TextSpan(text: ' on\n'),
+                              TextSpan(
+                                text:
+                                    '$mediumDate at ${appointment.formattedTime}',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: colorScheme.onSurface,
+                                ),
+                              ),
+                              const TextSpan(text: '\nhas been confirmed.'),
+                            ],
+                          ),
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: AppSpacing.xxl),
+                        const SizedBox(height: AppSpacing.lg),
 
-                        // Appointment details summary card
+                        // Compact patient & fee pill keeping required summary details visible
                         Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(AppSpacing.xl),
-                          decoration: BoxDecoration(
-                            color: colorScheme.surface,
-                            borderRadius: BorderRadius.circular(AppRadii.xl),
-                            border: Border.all(
-                              color: colorScheme.outlineVariant,
-                            ),
-                            boxShadow: <BoxShadow>[
-                              BoxShadow(
-                                color: isDark
-                                    ? AppColors.shadowDark
-                                    : AppColors.shadowLight,
-                                blurRadius: 16,
-                                offset: const Offset(0, 6),
-                              ),
-                            ],
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.lg,
+                            vertical: AppSpacing.sm + 2,
                           ),
-                          child: Column(
-                            children: <Widget>[
-                              _DetailRow(
-                                icon: Icons.medical_services_rounded,
-                                label: 'Doctor',
-                                value: appointment.doctorName,
-                              ),
-                              const _SpacedDivider(),
-                              _DetailRow(
-                                icon: Icons.calendar_today_rounded,
-                                label: 'Date',
-                                value: appointment.formattedDate,
-                              ),
-                              const _SpacedDivider(),
-                              _DetailRow(
-                                icon: Icons.schedule_rounded,
-                                label: 'Time',
-                                value: appointment.formattedTime,
-                              ),
-                              const _SpacedDivider(),
-                              _DetailRow(
-                                icon: Icons.person_rounded,
-                                label: 'Patient',
-                                value: appointment.patientName,
-                              ),
-                              const _SpacedDivider(),
-                              _DetailRow(
-                                icon: Icons.currency_rupee_rounded,
-                                label: 'Consultation Fee',
-                                value: appointment.formattedFee,
-                                valueColor: colorScheme.primary,
-                              ),
-                            ],
+                          decoration: BoxDecoration(
+                            color: colorScheme.primaryContainer,
+                            borderRadius: BorderRadius.circular(AppRadii.pill),
+                          ),
+                          child: Text(
+                            'Patient: ${appointment.patientName}  •  Fee: ${appointment.formattedFee}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: colorScheme.onPrimaryContainer,
+                            ),
+                            textAlign: TextAlign.center,
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.xxl),
+                        const SizedBox(height: AppSpacing.xxl + AppSpacing.sm),
 
-                        ElevatedButton.icon(
+                        // Pill action buttons matching reference UI
+                        ElevatedButton(
                           onPressed: _viewMyAppointments,
                           style: ElevatedButton.styleFrom(
-                            minimumSize: const Size(double.infinity, 52),
+                            minimumSize: const Size(double.infinity, 50),
+                            shape: RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.circular(AppRadii.pill),
+                            ),
                           ),
-                          icon: const Icon(Icons.calendar_month_rounded, size: 19),
-                          label: const Text('View My Appointments'),
+                          child: const Text('View My Appointments'),
                         ),
                         const SizedBox(height: AppSpacing.md),
-                        OutlinedButton.icon(
+                        OutlinedButton(
                           onPressed: _backToHome,
                           style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(double.infinity, 52),
+                            minimumSize: const Size(double.infinity, 50),
+                            shape: RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.circular(AppRadii.pill),
+                            ),
                           ),
-                          icon: const Icon(Icons.home_rounded, size: 19),
-                          label: const Text('Back to Home'),
+                          child: const Text('Back to Home'),
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         TextButton(
@@ -232,55 +247,62 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
   }
 }
 
-class _DetailRow extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-  final Color? valueColor;
+class _ConfettiPainter extends CustomPainter {
+  final double progress;
 
-  const _DetailRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-    this.valueColor,
-  });
+  const _ConfettiPainter({required this.progress});
 
   @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Row(
-      children: <Widget>[
-        Icon(icon, size: 18, color: theme.colorScheme.primary),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Text(
-            label,
-            style: theme.textTheme.bodyMedium,
-          ),
-        ),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.right,
-            style: theme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: valueColor ?? theme.colorScheme.onSurface,
-            ),
-          ),
-        ),
-      ],
-    );
+  void paint(Canvas canvas, Size size) {
+    if (progress <= 0) return;
+
+    final Offset center = Offset(size.width / 2, size.height / 2);
+    final List<_ConfettiBit> bits = <_ConfettiBit>[
+      const _ConfettiBit(angle: -2.4, dist: 62, len: 10, color: Color(0xFFF59E0B)),
+      const _ConfettiBit(angle: -1.75, dist: 64, len: 8, color: Color(0xFF00796B)),
+      const _ConfettiBit(angle: -1.0, dist: 60, len: 9, color: Color(0xFFEF4444)),
+      const _ConfettiBit(angle: -0.45, dist: 68, len: 11, color: Color(0xFF3B82F6)),
+      const _ConfettiBit(angle: 0.25, dist: 66, len: 9, color: Color(0xFF22C55E)),
+      const _ConfettiBit(angle: 0.85, dist: 60, len: 8, color: Color(0xFFF59E0B)),
+      const _ConfettiBit(angle: 2.35, dist: 64, len: 10, color: Color(0xFFEF4444)),
+      const _ConfettiBit(angle: 2.95, dist: 66, len: 9, color: Color(0xFF00796B)),
+    ];
+
+    for (final _ConfettiBit bit in bits) {
+      final double r = 40 + (bit.dist - 40) * progress;
+      final Offset pos = Offset(
+        center.dx + math.cos(bit.angle) * r,
+        center.dy + math.sin(bit.angle) * r,
+      );
+      final Paint paint = Paint()
+        ..color = bit.color.withAlpha((255 * progress).round())
+        ..strokeWidth = 3.2
+        ..strokeCap = StrokeCap.round;
+
+      final Offset end = Offset(
+        pos.dx + math.cos(bit.angle + 0.5) * bit.len,
+        pos.dy + math.sin(bit.angle + 0.5) * bit.len,
+      );
+      canvas.drawLine(pos, end, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ConfettiPainter oldDelegate) {
+    return oldDelegate.progress != progress;
   }
 }
 
-class _SpacedDivider extends StatelessWidget {
-  const _SpacedDivider();
+class _ConfettiBit {
+  final double angle;
+  final double dist;
+  final double len;
+  final Color color;
 
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-      child: Divider(),
-    );
-  }
+  const _ConfettiBit({
+    required this.angle,
+    required this.dist,
+    required this.len,
+    required this.color,
+  });
 }

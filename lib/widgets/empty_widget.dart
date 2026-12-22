@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 
-/// Reusable friendly empty state widget used across lists and slot views.
+/// Reusable clean empty state widget matching the BookMyDOC UI design.
 class EmptyWidget extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -10,7 +10,6 @@ class EmptyWidget extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
   final Color? iconColor;
-  final Color? iconBackgroundColor;
 
   const EmptyWidget({
     super.key,
@@ -20,7 +19,6 @@ class EmptyWidget extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.iconColor,
-    this.iconBackgroundColor,
   });
 
   @override
@@ -35,32 +33,25 @@ class EmptyWidget extends StatelessWidget {
           vertical: AppSpacing.xxxl,
         ),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 380),
+          constraints: const BoxConstraints(maxWidth: 340),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  color: iconBackgroundColor ?? colorScheme.primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  icon,
-                  size: 34,
-                  color: iconColor ?? colorScheme.primary,
-                ),
+              Icon(
+                icon,
+                size: 62,
+                color: iconColor ?? const Color(0xFF94A3B8),
               ),
               const SizedBox(height: AppSpacing.lg),
               Text(
                 title,
                 style: theme.textTheme.titleMedium?.copyWith(
+                  fontSize: 17,
                   fontWeight: FontWeight.w700,
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: 6),
               Text(
                 message,
                 style: theme.textTheme.bodyMedium,
@@ -70,6 +61,14 @@ class EmptyWidget extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xl),
                 OutlinedButton(
                   onPressed: onAction,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: colorScheme.primary,
+                    side: BorderSide(color: colorScheme.primary, width: 1.3),
+                    minimumSize: const Size(140, 44),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadii.md),
+                    ),
+                  ),
                   child: Text(actionLabel!),
                 ),
               ],

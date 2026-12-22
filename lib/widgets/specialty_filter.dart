@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 
-/// Horizontally scrollable specialty filter chips.
+/// Horizontally scrollable specialty pill filter chips matching the reference UI.
 class SpecialtyFilter extends StatelessWidget {
   final List<String> specialties;
   final String selectedSpecialty;
@@ -19,14 +19,14 @@ class SpecialtyFilter extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
-    final bool isDark = theme.brightness == Brightness.dark;
 
     return SizedBox(
-      height: 46,
+      height: 38,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: specialties.length,
-        separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
+        separatorBuilder: (BuildContext context, int index) =>
+            const SizedBox(width: AppSpacing.sm),
         itemBuilder: (BuildContext context, int index) {
           final String specialty = specialties[index];
           final bool isSelected = specialty == selectedSpecialty;
@@ -43,54 +43,26 @@ class SpecialtyFilter extends StatelessWidget {
                 curve: Curves.easeOut,
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.lg,
-                  vertical: 10,
+                  vertical: 8,
                 ),
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppColors.primary
-                      : colorScheme.surface,
+                  color: isSelected ? AppColors.primary : colorScheme.surface,
                   borderRadius: BorderRadius.circular(AppRadii.pill),
                   border: Border.all(
                     color: isSelected
                         ? AppColors.primary
                         : colorScheme.outlineVariant,
-                    width: isSelected ? 1.2 : 1,
+                    width: 1,
                   ),
-                  boxShadow: isSelected
-                      ? <BoxShadow>[
-                          BoxShadow(
-                            color: isDark
-                                ? AppColors.shadowDark
-                                : const Color(0x2400897B),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ]
-                      : null,
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Icon(
-                      specialtyIcon(specialty),
-                      size: 16,
-                      color: isSelected
-                          ? Colors.white
-                          : colorScheme.primary,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      specialty,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontSize: 13,
-                        color: isSelected
-                            ? Colors.white
-                            : colorScheme.onSurface,
-                        fontWeight:
-                            isSelected ? FontWeight.w600 : FontWeight.w500,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  specialty,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontSize: 12.5,
+                    color: isSelected ? Colors.white : colorScheme.onSurface,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  ),
                 ),
               ),
             ),

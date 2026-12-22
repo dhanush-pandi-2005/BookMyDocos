@@ -3,9 +3,10 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/stethoscope_icon.dart';
 import 'doctor_list_screen.dart';
 
-/// Animated front logo loading screen shown briefly when BookMyDOC launches.
+/// Animated front logo loading screen featuring the BookMyDOC stethoscope mark.
 class SplashScreen extends StatefulWidget {
   final Duration duration;
 
@@ -95,11 +96,11 @@ class _SplashScreenState extends State<SplashScreen>
     final bool isDark = theme.brightness == Brightness.dark;
 
     final Color outerRingColor =
-        isDark ? const Color(0xFF134E4A) : AppColors.secondary;
+        isDark ? const Color(0xFF134E4A) : AppColors.softMint;
     final Color middleRingColor =
         isDark ? const Color(0xFF0F766E) : const Color(0xFFB2DFDB);
     final Color progressTrackColor =
-        isDark ? AppColors.borderDark : AppColors.secondary;
+        isDark ? AppColors.borderDark : AppColors.softMint;
 
     return Scaffold(
       body: SafeArea(
@@ -152,16 +153,17 @@ class _SplashScreenState extends State<SplashScreen>
                                 borderRadius: BorderRadius.circular(24),
                                 boxShadow: const <BoxShadow>[
                                   BoxShadow(
-                                    color: Color(0x3800897B),
+                                    color: Color(0x3800796B),
                                     blurRadius: 20,
                                     offset: Offset(0, 8),
                                   ),
                                 ],
                               ),
-                              child: const Icon(
-                                Icons.local_hospital_rounded,
+                              alignment: Alignment.center,
+                              child: const StethoscopeIcon(
+                                size: 46,
                                 color: Colors.white,
-                                size: 44,
+                                strokeWidth: 2.3,
                               ),
                             ),
                           ),

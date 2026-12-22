@@ -4,10 +4,11 @@ import 'package:material_ui/material_ui.dart';
 class AppColors {
   AppColors._();
 
-  // Brand colors
-  static const Color primary = Color(0xFF00897B); // Medical Teal
-  static const Color primaryDark = Color(0xFF00695C);
+  // Brand colors (clean deep medical teal matching UI design)
+  static const Color primary = Color(0xFF00796B); // Deep Medical Teal
+  static const Color primaryDark = Color(0xFF005B52);
   static const Color secondary = Color(0xFFE0F2F1); // Light Teal
+  static const Color softMint = Color(0xFFE8F4F3); // Fee banner / avatar fill
 
   // Light theme neutrals
   static const Color backgroundLight = Color(0xFFF8FAFC); // Off White
@@ -15,7 +16,8 @@ class AppColors {
   static const Color textPrimaryLight = Color(0xFF1E293B); // Dark Navy
   static const Color textSecondaryLight = Color(0xFF64748B); // Slate
   static const Color borderLight = Color(0xFFE2E8F0);
-  static const Color disabledBgLight = Color(0xFFF1F5F9);
+  static const Color dividerLight = Color(0xFFEEF2F6);
+  static const Color disabledBgLight = Color(0xFFF1F3F5);
   static const Color disabledTextLight = Color(0xFF94A3B8);
 
   // Dark theme neutrals
@@ -26,10 +28,11 @@ class AppColors {
   static const Color textSecondaryDark = Color(0xFF94A3B8);
   static const Color borderDark = Color(0xFF334155);
   static const Color disabledBgDark = Color(0xFF273449);
-  static const Color disabledTextDark = Color(0xFF64748B);
+  static const Color disabledTextDark = Color(0xFF64A3B8);
 
   // Semantic colors
   static const Color success = Color(0xFF16A34A); // Green
+  static const Color successBright = Color(0xFF2ECC71);
   static const Color successBgLight = Color(0xFFDCFCE7);
   static const Color successBgDark = Color(0xFF14532D);
 
@@ -42,7 +45,7 @@ class AppColors {
   static const Color warningBgDark = Color(0xFF451A03);
 
   // Subtle card shadows (const hex alpha avoids deprecated withOpacity calls)
-  static const Color shadowLight = Color(0x0F0F172A);
+  static const Color shadowLight = Color(0x0A0F172A);
   static const Color shadowDark = Color(0x40000000);
 }
 
@@ -70,6 +73,7 @@ class AppRadii {
   static const double md = 12;
   static const double lg = 16;
   static const double xl = 24;
+  static const double sheetTop = 28;
   static const double pill = 999;
 }
 
@@ -87,7 +91,7 @@ class AppTheme {
     final bool isDark = brightness == Brightness.dark;
 
     final Color background =
-        isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
+        isDark ? AppColors.backgroundDark : AppColors.surfaceLight;
     final Color surface =
         isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
     final Color primaryText =
@@ -96,7 +100,7 @@ class AppTheme {
         isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
     final Color border = isDark ? AppColors.borderDark : AppColors.borderLight;
     final Color secondaryContainer =
-        isDark ? AppColors.secondaryDark : AppColors.secondary;
+        isDark ? AppColors.secondaryDark : AppColors.softMint;
     final Color onSecondaryContainer =
         isDark ? const Color(0xFF99F6E4) : AppColors.primaryDark;
     final Color primaryColor =
@@ -120,7 +124,8 @@ class AppTheme {
       outline: border,
       outlineVariant: border,
       surfaceContainerLowest: isDark ? const Color(0xFF0B1120) : Colors.white,
-      surfaceContainerLow: background,
+      surfaceContainerLow:
+          isDark ? AppColors.backgroundDark : AppColors.backgroundLight,
       surfaceContainer: surface,
       surfaceContainerHigh:
           isDark ? const Color(0xFF273449) : const Color(0xFFF1F5F9),
@@ -137,16 +142,20 @@ class AppTheme {
       scaffoldBackgroundColor: background,
       fontFamily: 'Inter',
       textTheme: textTheme,
+      // Solid deep teal AppBar matching the reference UI
       appBarTheme: AppBarTheme(
-        backgroundColor: background,
-        foregroundColor: primaryText,
+        backgroundColor: isDark ? const Color(0xFF005B52) : AppColors.primary,
+        foregroundColor: Colors.white,
+        iconTheme: const IconThemeData(color: Colors.white),
+        actionsIconTheme: const IconThemeData(color: Colors.white),
         elevation: 0,
-        scrolledUnderElevation: 0.5,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
         titleTextStyle: textTheme.titleLarge?.copyWith(
-          color: primaryText,
-          fontWeight: FontWeight.w700,
+          fontSize: 19,
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
         ),
       ),
       cardTheme: CardThemeData(
@@ -166,7 +175,7 @@ class AppTheme {
         ),
       ),
       dividerTheme: DividerThemeData(
-        color: border,
+        color: isDark ? AppColors.borderDark : AppColors.dividerLight,
         thickness: 1,
         space: 1,
       ),
@@ -191,7 +200,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
-          borderSide: BorderSide(color: primaryColor, width: 1.8),
+          borderSide: BorderSide(color: primaryColor, width: 1.6),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
@@ -203,7 +212,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(AppRadii.md),
           borderSide: BorderSide(
             color: isDark ? const Color(0xFFF87171) : AppColors.error,
-            width: 1.8,
+            width: 1.6,
           ),
         ),
       ),
@@ -233,7 +242,7 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: primaryColor,
           minimumSize: const Size(0, 48),
-          side: BorderSide(color: primaryColor, width: 1.4),
+          side: BorderSide(color: primaryColor, width: 1.3),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.xl,
             vertical: 12,
@@ -267,7 +276,8 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isDark ? const Color(0xFF334155) : AppColors.textPrimaryLight,
+        backgroundColor:
+            isDark ? const Color(0xFF334155) : AppColors.textPrimaryLight,
         contentTextStyle: textTheme.bodyMedium?.copyWith(color: Colors.white),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
@@ -281,14 +291,14 @@ class AppTheme {
       headlineMedium: TextStyle(
         fontSize: 28,
         fontWeight: FontWeight.w700,
-        letterSpacing: -0.5,
+        letterSpacing: -0.4,
         height: 1.2,
         color: primaryText,
       ),
       headlineSmall: TextStyle(
-        fontSize: 24,
+        fontSize: 23,
         fontWeight: FontWeight.w700,
-        letterSpacing: -0.4,
+        letterSpacing: -0.3,
         height: 1.25,
         color: primaryText,
       ),
@@ -314,7 +324,7 @@ class AppTheme {
       bodyLarge: TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w400,
-        height: 1.5,
+        height: 1.45,
         color: primaryText,
       ),
       bodyMedium: TextStyle(
@@ -324,8 +334,8 @@ class AppTheme {
         color: secondaryText,
       ),
       bodySmall: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w500,
+        fontSize: 12.5,
+        fontWeight: FontWeight.w400,
         height: 1.4,
         color: secondaryText,
       ),

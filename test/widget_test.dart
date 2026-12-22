@@ -121,7 +121,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'unknown');
     await tester.pumpAndSettle();
 
-    expect(find.text('No matching doctors found'), findsOneWidget);
+    expect(find.text('No Doctors Found'), findsOneWidget);
   });
 
   testWidgets('shows friendly empty state for doctors with no slots',
@@ -137,7 +137,7 @@ void main() {
     await tester.tap(kiranFinder);
     await tester.pumpAndSettle();
 
-    expect(find.text('No slots available yet'), findsOneWidget);
+    expect(find.text('No Slots Available'), findsOneWidget);
   });
 
   testWidgets('shows message and prevents tapping when all slots are booked',
@@ -184,7 +184,7 @@ void main() {
     expect(find.text('Confirm Appointment'), findsOneWidget);
 
     // Submit empty form to trigger validation errors.
-    final Finder confirmButton = find.textContaining('Confirm Booking');
+    final Finder confirmButton = find.text('Confirm Booking');
     await tester.ensureVisible(confirmButton);
     await tester.tap(confirmButton);
     await tester.pumpAndSettle();
@@ -194,11 +194,11 @@ void main() {
 
     // Whitespace-only name and short phone should still fail validation.
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Patient Name *'),
+      find.byKey(const Key('patient_name_field')),
       '   ',
     );
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Phone Number *'),
+      find.byKey(const Key('phone_number_field')),
       '12345',
     );
     await tester.ensureVisible(confirmButton);
@@ -213,11 +213,11 @@ void main() {
 
     // Enter valid patient details and confirm booking.
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Patient Name *'),
+      find.byKey(const Key('patient_name_field')),
       'Kavya Menon',
     );
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Phone Number *'),
+      find.byKey(const Key('phone_number_field')),
       '9876543210',
     );
     await tester.ensureVisible(confirmButton);
@@ -226,8 +226,8 @@ void main() {
 
     // Verify Booking Success screen.
     expect(find.text('Appointment Confirmed!'), findsOneWidget);
-    expect(find.text('Kavya Menon'), findsOneWidget);
-    expect(find.text('Dr. Ananya Reddy'), findsOneWidget);
+    expect(find.textContaining('Kavya Menon'), findsOneWidget);
+    expect(find.textContaining('Dr. Ananya Reddy', findRichText: true), findsOneWidget);
 
     // Navigate back to Doctor Details and verify slot is immediately booked.
     await tester.ensureVisible(find.text('Back to Doctor Details'));
@@ -248,7 +248,7 @@ void main() {
     await tester.pumpWidget(BookMyDocApp(provider: provider, showSplash: false));
     await tester.pumpAndSettle();
 
-    expect(find.text('Could not load doctors'), findsOneWidget);
+    expect(find.text('Something Went Wrong'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
 
     await tester.tap(find.text('Retry'));
