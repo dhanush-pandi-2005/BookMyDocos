@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:bookmydoc/main.dart';
 import 'package:bookmydoc/providers/doctor_provider.dart';
 import 'package:bookmydoc/services/doctor_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -73,12 +73,29 @@ DoctorProvider _createTestProvider() {
 }
 
 void main() {
-  testWidgets('supports search, specialty filtering, and combined empty state',
+  testWidgets('shows front logo loading screen then transitions to home',
       (WidgetTester tester) async {
     final DoctorProvider provider = _createTestProvider();
     await provider.loadDoctors();
 
     await tester.pumpWidget(BookMyDocApp(provider: provider));
+    await tester.pump(const Duration(milliseconds: 250));
+
+    expect(find.text('BookMyDOC', findRichText: true), findsOneWidget);
+    expect(find.text('Loading specialists...'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 1700));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Find your doctor'), findsOneWidget);
+  });
+
+  testWidgets('supports search, specialty filtering, and combined empty state',
+      (WidgetTester tester) async {
+    final DoctorProvider provider = _createTestProvider();
+    await provider.loadDoctors();
+
+    await tester.pumpWidget(BookMyDocApp(provider: provider, showSplash: false));
     await tester.pumpAndSettle();
 
     expect(find.text('Find your doctor'), findsOneWidget);
@@ -112,7 +129,7 @@ void main() {
     final DoctorProvider provider = _createTestProvider();
     await provider.loadDoctors();
 
-    await tester.pumpWidget(BookMyDocApp(provider: provider));
+    await tester.pumpWidget(BookMyDocApp(provider: provider, showSplash: false));
     await tester.pumpAndSettle();
 
     final Finder kiranFinder = find.text('Dr. Kiran Patel');
@@ -128,7 +145,7 @@ void main() {
     final DoctorProvider provider = _createTestProvider();
     await provider.loadDoctors();
 
-    await tester.pumpWidget(BookMyDocApp(provider: provider));
+    await tester.pumpWidget(BookMyDocApp(provider: provider, showSplash: false));
     await tester.pumpAndSettle();
 
     final Finder sureshFinder = find.text('Dr. Suresh Kumar');
@@ -150,7 +167,7 @@ void main() {
     final DoctorProvider provider = _createTestProvider();
     await provider.loadDoctors();
 
-    await tester.pumpWidget(BookMyDocApp(provider: provider));
+    await tester.pumpWidget(BookMyDocApp(provider: provider, showSplash: false));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Dr. Ananya Reddy'));
@@ -228,7 +245,7 @@ void main() {
     final DoctorProvider provider = _createTestProvider();
     await provider.simulateApiFailure();
 
-    await tester.pumpWidget(BookMyDocApp(provider: provider));
+    await tester.pumpWidget(BookMyDocApp(provider: provider, showSplash: false));
     await tester.pumpAndSettle();
 
     expect(find.text('Could not load doctors'), findsOneWidget);
